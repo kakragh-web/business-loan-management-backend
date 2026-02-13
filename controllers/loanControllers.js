@@ -17,3 +17,33 @@ export const createLoan = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+
+export const updateLoan = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const loan = await Loan.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
+    
+    if (!loan) {
+      return res.status(404).json({ message: "Loan not found" });
+    }
+    
+    res.json(loan);
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
+export const deleteLoan = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const loan = await Loan.findByIdAndDelete(id);
+    
+    if (!loan) {
+      return res.status(404).json({ message: "Loan not found" });
+    }
+    
+    res.json({ message: "Loan deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+};

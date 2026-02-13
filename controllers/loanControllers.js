@@ -2,7 +2,7 @@ import Loan from "../models/Loan.js";
 
 export const getLoans = async (req, res) => {
   try {
-    const loans = await Loan.find().populate("customerId");
+    const loans = await Loan.find().sort({ createdAt: -1 }); // Sort by newest first
     res.json(loans);
   } catch (error) {
     res.status(500).json({ message: "Server error" });

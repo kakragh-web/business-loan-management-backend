@@ -13,9 +13,22 @@ connectDB();
 
 const app = express();
 
-// CORS configuration
+// CORS configuration - handle trailing slash mismatch
+const allowedOrigins = process.env.FRONTEND_URL 
+  ? [process.env.FRONTEND_URL, process.env.FRONTEND_URL.replace(/\/$/, '')] // with and without trailing slash
+  : '*';
+
 app.use(cors({
-  origin: process.env.FRONTEND_URL || '*',
+  origin: function (origin, callback) {
+    // Allow requests with no origin (like mobile apps or curl requests)
+    if (!origin) return callback(null, true);
+    
+    if (allowedOrigins === '*' || allowedOrigins.includes(origin) || allowedOrigins.some(allowed => origin === allowed || origin === allowed + '/')) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true
 }));
 
